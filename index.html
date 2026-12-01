@@ -1192,7 +1192,7 @@ function build(){const m=new Map(mou.map(x=>[x.u,x.n])),g={},um=[];let n=0,mv=0,
   // tidak sinkron: cari LPK asli (sheet sumber lain yang LPK-nya sudah MOU)
   o.cand=simSrc(z,k);o.ck=k;
   const t=ord.find(x=>x.n!==k&&shOf(x.n).length&&inSh(x.n,z));
-  if(t){o.lpk=t.n;o.pu=true;n++;mv++;(g[t.n]=g[t.n]||[]).push(o)}else{o.lpk=nv;o.x=true;rm++;um.push(o)}});
+  if(t){o.lpk=t.n;o.pu=true;n++;mv++;(g[t.n]=g[t.n]||[]).push(o)}else{o.lpk=k;o.x=true;rm++;(g[k]=g[k]||[]).push(o)}});
  const non=new Map();um.forEach(o=>{if(o.lpk&&!o.x)non.set(o.lpk,(non.get(o.lpk)||0)+1)});
  const names=Object.keys(g).sort((a,b)=>a.localeCompare(b));
 const gr=new Map();const add=(o,d)=>{const z=nz(o.nm);if(!z)return;o.d=d;if(!gr.has(z))gr.set(z,[]);gr.get(z).push(o)};
@@ -1281,7 +1281,7 @@ function view(){steps();const v=$('#v');
 
  if(S.step===3){build();v.innerHTML=`<div class="card">
    <div class="card-head">
-     <div class="card-title"><div class="card-icon">${IC.split}</div><div><h2>4. Hasil Pemecahan Data</h2><p class="mu">Sheet LPK disusun A–Z mulai sheet ke-3, baris HOLD ikut terbawa. Nama <span class="pu">${IC.spark} ungu</span> = sama persis dengan sheet sumber LPK-nya. Yang tidak sinkron dipindah ke LPK aslinya atau ke UMUM.</p></div></div>
+     <div class="card-title"><div class="card-icon">${IC.split}</div><div><h2>4. Hasil Pemecahan Data</h2><p class="mu">Sheet LPK disusun A–Z mulai sheet ke-3, baris HOLD ikut terbawa. Nama <span class="pu">${IC.spark} ungu</span> = sama persis dengan sheet sumber LPK-nya. Yang tidak ada di sumber tetap di sheet LPK MOU-nya tanpa warna ungu (UMUM hanya LPK belum MOU).</p></div></div>
    </div>
    <div class="kpi">
      <div class="kpi-i k1"><b>${R.names.length}</b><span>LPK jadi sheet</span></div>
@@ -1292,7 +1292,7 @@ function view(){steps();const v=$('#v');
    <div class="pills">
      <span class="pill"><b>${R.miss.length}</b> MOU tanpa data</span>
      <span class="pill"><b>${R.mv}</b> dipindah ke LPK asli</span>
-     <span class="pill"><b>${R.rm}</b> tak sinkron → UMUM</span>
+     <span class="pill"><b>${R.rm}</b> tak ada di sumber (tanpa ungu)</span>
      <span class="pill ${R.chk?'ok':'wn'}">${R.chk?'✓ Duplikasi UMUM aman':'⚠ Periksa duplikasi UMUM'}</span>
    </div>
  </div>
@@ -1402,7 +1402,7 @@ function dupList(){const b=$('#dupbox');if(!b||!R)return;const q=S.dq.toLowerCas
   <div class="di${DI.has(d.z)?' open':''}">${dupInfo(d)}</div>${d.a.map(row).join('')}</div>`).join('')||'<div class="mu" style="text-align:center;padding:18px">Tidak ada yang perlu dicek 🎉</div>'}</div>
  ${pages>1?`<div class="pager"><button class="g sm" data-a="dpg" data-d="-1" ${S.dp===0?'disabled':''}>${IC.prev} Sebelumnya</button><span class="pager-info">Hal ${S.dp+1} / ${pages} · ${all.length} item</span><button class="sm" data-a="dpg" data-d="1" ${S.dp>=pages-1?'disabled':''}>Berikutnya ${IC.next}</button></div>`:''}`;
  const sc=b.querySelector('.sc');if(sc)sc.scrollTop=y;if(fx){const i=$('#dq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
-const rl=o=>S.dec[o.ol]||o.ol||'-',nl=x=>String(x||'-').replace(/^LPK\s+/i,''),why=o=>o.m?'sesuai pilihanmu':o.d==='UMUM'?(o.x?`namanya tidak ditemukan di data sumber LPK ${o.ck||o.ol||'-'}`:`LPK ${nl(rl(o))} belum MOU`):o.pu?'namanya sama persis dengan data sumber LPK itu (diberi warna ungu)':'LPK ini tidak punya data sumber untuk dicek (tanpa warna ungu)';
+const rl=o=>S.dec[o.ol]||o.ol||'-',nl=x=>String(x||'-').replace(/^LPK\s+/i,''),why=o=>o.m?'sesuai pilihanmu':o.d==='UMUM'?(o.x?`namanya tidak ditemukan di data sumber LPK ${o.ck||o.ol||'-'}`:`LPK ${nl(rl(o))} belum MOU`):o.pu?'namanya sama persis dengan data sumber LPK itu (diberi warna ungu)':o.x?`namanya tidak ditemukan di data sumber LPK ${o.ck||o.lpk||'-'} (tetap di sheet LPK tanpa warna ungu)`:'LPK ini tidak punya data sumber untuk dicek (tanpa warna ungu)';
 function dupWiz(){const b=$('#dupbox');if(!b||!R)return;const Q=R.dup.filter(d=>!S.dk[d.z]),tot=R.dup.length,done=tot-Q.length,B=x=>`<b>${E(x)}</b>`;
  const head=`<h3>${IC.table} Cek Nama Kembar <span class="tab-num">${done} / ${tot} selesai</span></h3><div class="pbar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
  <p class="mu" style="margin:8px 0 12px;font-size:12.5px">Cek satu per satu. Kalau sudah benar, tekan tombol hijau. <button class="lnk" data-a="dm" data-k="list">Ganti ke tampilan daftar</button></p>`;
@@ -1451,7 +1451,7 @@ async function exportX(){const w=new ExcelJS.Workbook();await w.xlsx.load(F.t.sl
  if(RC>0&&S.sel[RC])for(let r=2;r<=A.rowCount;r++)yel(A.getRow(r).getCell(RC));
  mk('UMUM',R.um,false);R.names.forEach(n=>mk(sName(n,used),R.g[n],true));
  const s=w.addWorksheet('RINGKASAN');s.columns=[{width:46},{width:16},{width:22},{width:14},{width:14}];const H=r=>r.eachCell(c=>{c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE0D8F7'}}});
- s.addRow(['RINGKASAN DATA MOU LPK']).font={bold:true,size:14};s.addRow(['LPK sudah MOU (punya data)',R.names.length]);s.addRow(['LPK MOU belum ada datanya',R.miss.length]);s.addRow(['Baris sisa di UMUM (belum MOU)',R.um.length]);s.addRow(['Nama ungu (sama persis dengan sheet sumber LPK-nya)',R.purple]);s.addRow(['Nama dipindah ke LPK asli (sudah MOU)',R.mv]);s.addRow(['Nama tidak sinkron dipindah ke UMUM',R.rm]);s.addRow(['LPK yang punya baris HOLD',R.holdLpk]);s.addRow(['Baris HOLD yang ikut terbawa',R.hold]);
+ s.addRow(['RINGKASAN DATA MOU LPK']).font={bold:true,size:14};s.addRow(['LPK sudah MOU (punya data)',R.names.length]);s.addRow(['LPK MOU belum ada datanya',R.miss.length]);s.addRow(['Baris sisa di UMUM (belum MOU)',R.um.length]);s.addRow(['Nama ungu (sama persis dengan sheet sumber LPK-nya)',R.purple]);s.addRow(['Nama dipindah ke LPK asli (sudah MOU)',R.mv]);s.addRow(['Nama LPK MOU tidak ada di sumber (tetap di sheet LPK, tanpa ungu)',R.rm]);s.addRow(['LPK yang punya baris HOLD',R.holdLpk]);s.addRow(['Baris HOLD yang ikut terbawa',R.hold]);
  s.addRow([]);H(s.addRow(['LPK SUDAH MOU','Jumlah baris','Nama ungu','MASUK','HOLD']));R.names.forEach(n=>{const[a,b]=mh(R.g[n]);s.addRow([n,R.g[n].length,R.g[n].filter(o=>o.pu).length,a,b])});
  s.addRow([]);H(s.addRow(['LPK MOU TANPA DATA']));R.miss.forEach(n=>s.addRow([n]));
  s.addRow([]);H(s.addRow(['LPK BELUM MOU (di UMUM)','Jumlah baris']));R.non.forEach(r=>s.addRow(r));
